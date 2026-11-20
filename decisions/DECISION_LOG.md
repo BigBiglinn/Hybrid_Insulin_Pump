@@ -164,3 +164,14 @@ Owner instruction in this session: the board will not be fabricated, it only has
 | 1 Nov | D701-D709 = Nexperia PESD5V0S1BA,115 | Bidirectional, VRWM 5 V, SOD323, from Nexperia product data | DECIDED |
 | 1 Nov | PWR_FLAG on WBA_VDDSMPS, WBA_VLXSMPS, WBA_VDD11, WBA_VDDHPA, WBA_VDDRFPA | These rails are fed through a bead or inductor, or by the chip's SMPS, so no pin is a KiCad power output | DECIDED |
 | 1 Nov | MAX3485 flattened into the project symbol library | Clears lib_symbol_mismatch; same pins and graphics | DECIDED |
+
+## 10. Controller tests on further patient models, 20 Nov 2026
+
+Owner request: test the HybridPancreasSim control code against the Bergman model and other widely used models, and add the results to the project report. Code and results: `D:\HybridPancreasSim\HybridPancreasSim\tests\` (`README.md`, `results/summary.txt`). Report: Sections 3.8, 4.3.1 and 5.5, and Appendices A.8, B.13 and B.14.
+
+| Date | Decision | Rationale | Status |
+| --- | --- | --- | --- |
+| 20 Nov | Test on three models: Bergman (as coded), Hovorka 2004 nominal subject, and the simglucose UVA/Padova cohort (30 patients). Tests: scenario suite (missed bolus, carbs ±30 %, CGM fault), insulin sensitivity ±30 %, sensor-noise seeds, population. 356 runs | Bergman results were calibrated and tested on the same scenario | DONE (simulation only) |
+| 20 Nov | Run the tests on a line-for-line Python port of `Controllers.h`, accepted only after an equivalence check against the saved C++ outputs (6 of 6 within rounding; alarm counts equal) and the Python study's outputs | Windows Application Control blocks newly built executables on this machine. Not bypassed. `tests/ctrl_server.cpp` is kept for a direct C++ run elsewhere | DONE; direct C++ run OPEN |
+| 20 Nov | Hovorka parameters ka2 = 0.06 1/min, VI = 0.12 L/kg and F01 = 0.0097 mmol/kg/min used without a verified source; the other values matched a 2025 paper's table | Original paper not available in this session | ASSUMED, confirm against Hovorka 2004 |
+| 20 Nov | Findings recorded, code not changed: (1) the Python study computed metrics from CGM, and its saved PID + Supervisor CSV predates the last supervisor edit; (2) `main.cpp` constants overdose the Hovorka subject; (3) Predictive + Supervisor meets all three consensus targets in 15 of 30 UVA/Padova patients (2 of 10 children); (4) false stuck-sensor alarms on flat CGM; (5) at the 39 mg/dL sensor floor the supervisor discards a meal bolus that the controller still counts in its IOB | Task was to test existing code | OPEN, fixes proposed in report Section 6.3 |

@@ -8,7 +8,8 @@ REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
 FIG = os.path.join(HERE, 'figures')
 SIM = r'D:\HybridPancreasSim\HybridPancreasSim'
 PSIM = r'D:\PancreasSim'
-PY = r'C:\Users\cherr\Desktop\Intern\insulin_pump_sim'
+PY = r'C:\Users\cherr\Documents\Desktop\Intern\insulin_pump_sim'
+TESTS = os.path.join(SIM, 'tests')
 HO = os.path.join(REPO, 'docs', 'handover')
 ALARMS = os.environ.get('ALARM_LOG', '')
 f = lambda n: os.path.join(FIG, n + '.png')
@@ -57,7 +58,7 @@ def front(r):
 
     r.front('Abstract')
     r.P('Automated insulin delivery combines a glucose sensor, a control algorithm, a pump and a safety layer. This project followed that chain from algorithm to hardware design. It began with a Python study on the simglucose UVA/Padova simulator and a separate C++ Bergman minimal-model simulator. These were merged into HybridPancreasSim, a single C++ code base running PID control, a Control-IQ-style predictive controller and an independent safety supervisor, on both desktop and ESP32 targets. The hardware objective then moved to a battery-powered piezoelectric syringe pump: a Piezo LEGS LL06 motor, PMD401 driver and Hamilton 1 mL syringe, controlled by an STM32WBA55 with Bluetooth LE and supervised by a dissimilar STM32C031.')
-    r.P('On the calibrated Bergman plant over one simulated 24 h day with three meals, the predictive controller reached 93.3 % time in range against 89.0 % for PID, with peak glucose 224.7 against 298.8 mg/dL and no time below 70 mg/dL. Injecting a false 380 mg/dL sensor reading drove true glucose to 51.1 mg/dL without the supervisor, with 114 min below 70 mg/dL; with the supervisor, glucose stayed above 70 mg/dL all day. A 4-layer, 111.5 × 85 mm Rev B board with 158 footprints was designed in KiCad 10 and reported 0 ERC violations, 0 DRC violations, 0 unconnected pads and 0 schematic-parity issues. Open-loop LTspice runs of an earlier flyback stage gave 82 to 85 % simulated efficiency.')
+    r.P('On the calibrated Bergman plant over one simulated 24 h day with three meals, the predictive controller reached 93.3 % time in range against 89.0 % for PID, with peak glucose 224.7 against 298.8 mg/dL and no time below 70 mg/dL. Injecting a false 380 mg/dL sensor reading drove true glucose to 51.1 mg/dL without the supervisor, with 114 min below 70 mg/dL; with the supervisor, glucose stayed above 70 mg/dL all day. The same controllers were then tested on two further patient models, the Hovorka model and the 30-patient UVA/Padova cohort of simglucose, under missed-bolus, carbohydrate-error, sensitivity, sensor-noise and fault scenarios (356 runs). The supervisor prevented severe hypoglycaemia from the false reading on all three models. Predictive + Supervisor reached a median of 92.6 % time in range across the cohort, but met all three consensus targets in only 15 of 30 patients (2 of 10 children). The tests also exposed false stuck-sensor alarms on flat readings, and a meal bolus that the supervisor discards at the sensor floor while the controller still counts it. A 4-layer, 111.5 × 85 mm Rev B board with 158 footprints was designed in KiCad 10 and reported 0 ERC violations, 0 DRC violations, 0 unconnected pads and 0 schematic-parity issues. Open-loop LTspice runs of an earlier flyback stage gave 82 to 85 % simulated efficiency.')
     r.P('**All results are simulation, calculation or software-rule checks. Nothing in the Rev B design has been built or measured, and the bench validation plan has not been run.** Critical items remain open, including the switching-FET voltage margin, transformer leakage and the PMD401 absolute maximum voltage. The board is not fabrication-ready and this work makes no clinical claim.')
     r.P('**Keywords:** artificial pancreas, Bergman minimal model, PID control, predictive control, safety supervisor, fault injection, piezoelectric motor, flyback converter, STM32WBA55, PCB design.')
 
@@ -138,7 +139,7 @@ def ch1(r):
 def ch2(r):
     r.chapter('Literature Review', 2)
     r.S('Glucose-Insulin Models')
-    r.P('The Bergman minimal model describes glucose and insulin dynamics with a few parameters and was introduced to estimate insulin sensitivity [1]. Its small state count makes it suitable for a microcontroller. The UVA/Padova simulator is far larger and is intended to stand in for preclinical trials of closed-loop algorithms [2]; simglucose is an open-source Python implementation of the earlier version [3]. This project used both: UVA/Padova through simglucose for the first study, and Bergman where the code had to run on an embedded target.')
+    r.P('The Bergman minimal model describes glucose and insulin dynamics with a few parameters and was introduced to estimate insulin sensitivity [1]. Its small state count makes it suitable for a microcontroller. The UVA/Padova simulator is far larger and is intended to stand in for preclinical trials of closed-loop algorithms [2]; simglucose is an open-source Python implementation of the earlier version [3]. This project used both: UVA/Padova through simglucose for the first study, and Bergman where the code had to run on an embedded target. The Hovorka (Cambridge) model sits between them: it has subcutaneous insulin and gut absorption, three insulin-action states and published population parameters, and it is widely used to test closed-loop algorithms [20]. All three were used for the multi-model tests in Section 5.5.')
     r.S('Control Strategies')
     r.P('PID reacts to the present error and has no knowledge of meals. Hybrid closed-loop systems add a forecast and an announced meal bolus. Control-IQ, for example, was evaluated in a randomised trial [5]; only its public description informed the predictive controller here. This project does not reproduce that product. A true MPC was planned in the first C++ simulator, but its controller remained a proportional placeholder and was not used for any result (Section 4.2).')
     r.S('Glycaemic Metrics')
@@ -146,7 +147,7 @@ def ch2(r):
     r.S('Commercial Pump Architectures')
     r.P('The project\'s background note surveyed commercial pumps (Medtronic MiniMed, Tandem t:slim X2, Insulet Omnipod). Its main lesson for this work was architectural: a main processor runs the therapy while a second, independent processor checks limits and can remove motor power. That pattern shaped the supervisor in simulation and the C031 on the board. The note\'s figures were treated as background and not as requirements. Owner decision U-14 was to recreate the function, not to copy any specific product.')
     r.S('Piezoelectric Drug Delivery')
-    r.P('A paper by Kaçar, Özer and Taşçıoğlu used a piezoelectric valveless micropump with PID control on a Bergman plant [7]. It was background only, as its actuator differs from the one chosen. The single-PZT and valve route was examined and rejected on 27 September 2026 in favour of positive displacement (Section 3.9).')
+    r.P('A paper by Kaçar, Özer and Taşçıoğlu used a piezoelectric valveless micropump with PID control on a Bergman plant [7]. It was background only, as its actuator differs from the one chosen. The single-PZT and valve route was examined and rejected on 27 September 2026 in favour of positive displacement (Section 3.10).')
     r.S('Standards')
     r.P('IEC 60601-2-24 and AAMI TIR101 describe dose-accuracy testing, ISO 14971 risk management, IEC 62304 software life cycle, and IPC-2221/IPC-2152 board design [15]-[19]. The full list and how far each is followed appear in Appendix C. Only web summaries were available: the standard texts themselves were not held, and values quoted from them in project documents are flagged for checking.')
     r.S('Gap Addressed')
@@ -219,6 +220,30 @@ def ch3(r):
     r.eq('LBGI = (1/N) Σ r(G)|~f<0~,   HBGI = (1/N) Σ r(G)|~f≥0~', 'lbgi')
     r.S('Fault-Injection Method')
     r.P('A value of 380 mg/dL replaces the CGM for three consecutive samples from t = 180 min (steps 60 to 62). The fault affects only what the controller sees. It ran on the predictive controller, with and without the supervisor, using the same meals and noise seed.')
+    r.S('Multi-Model Test Method')
+    r.P('The results above rest on one plant whose constants were calibrated on the same scenario. To test the controllers more independently, they were run on three patient models, listed in {tab:models}, and under the scenarios in {tab:tests}. The meals, the 3 min control step and the metrics are the same as above. Glucose is the model\'s true plasma glucose.')
+    r.tab('Patient models used for testing', 'models', ['Model', 'Source and states', 'Implementation', 'Controller constants'], [
+        ['Bergman + EGP', '`BergmanModel.h`; 3 states', 'Same loop as `main.cpp`', 'Basal 1.4253 U/h, CR 14, CF 50 (as `main.cpp`)'],
+        ['Hovorka', 'Hovorka et al. 2004 [20], nominal population values, 70 kg; 10 states', 'RK4 at 0.5 min; meals eaten at 5 g/min', 'Basal 0.3768 U/h (computed steady state at 120 mg/dL), CR 14, CF 50'],
+        ['Hovorka, retuned', 'As above', 'As above', 'Same basal; CR 27.6, CF 99.5 and PID gains × 0.264 by the 500/1800 rules'],
+        ['UVA/Padova', 'simglucose 30 virtual patients [2], [3]; 13 states', 'simglucose\'s own environment, Dexcom CGM and Insulet pump models, as in the Python study', 'adult#003: basal 1.4253 U/h, CR 10, CF 50 (Python study); cohort: own basal and Quest.csv CR, CF'],
+    ], [1.1, 2, 1.8, 2])
+    r.P('The Hovorka model, with Q in mmol, I in mU/L, u in mU/min and D in mmol/min, is:')
+    r.eq('dQ~1~/dt = −F~01~^c^ − x~1~Q~1~ + k~12~Q~2~ − F~R~ + U~G~ + EGP~0~(1 − x~3~)', 'hq1')
+    r.eq('dQ~2~/dt = x~1~Q~1~ − (k~12~ + x~2~)Q~2~,   G = Q~1~/V~G~', 'hq2')
+    r.eq('dS~1~/dt = u − S~1~/t~max,I~,   dS~2~/dt = (S~1~ − S~2~)/t~max,I~,   dI/dt = S~2~/(t~max,I~V~I~) − k~e~I', 'hins')
+    r.eq('dx~i~/dt = −k~ai~x~i~ + S~Ii~k~ai~I   (i = 1, 2, 3)', 'hx')
+    r.eq('dD~1~/dt = A~G~D − D~1~/t~max,G~,   dD~2~/dt = (D~1~ − D~2~)/t~max,G~,   U~G~ = D~2~/t~max,G~', 'hgut')
+    r.P('F~01~^c^ equals F~01~ above 4.5 mmol/L and scales with G below it. F~R~ = 0.003(G − 9)V~G~ above 9 mmol/L and is otherwise zero. EGP is limited to be non-negative. The parameters are k~12~ = 0.066, k~a1~ = 0.006, k~a2~ = 0.06, k~a3~ = 0.03 and k~e~ = 0.138 1/min; S~I1~ = 51.2, S~I2~ = 8.2 and S~I3~ = 520 × 10^−4^ L/mU (per min for the first two); V~I~ = 0.12 and V~G~ = 0.16 L/kg; F~01~ = 0.0097 and EGP~0~ = 0.0161 mmol/kg/min; t~max,I~ = 55 and t~max,G~ = 40 min; A~G~ = 0.8. k~12~, k~a1~, k~a3~, the S~I~ values, k~e~, V~G~, EGP~0~, t~max,I~, t~max,G~ and A~G~ matched the population table of a 2025 paper [21], which I could read only through a text extraction. That extraction lists k~a2~ as 0.006 1/min where 0.06 was used, and it does not give V~I~ or F~01~. **k~a2~, V~I~ and F~01~ are therefore not verified and must be checked against [20].** The model was checked by holding the computed basal open loop for 24 h, which kept glucose at 120.0 mg/dL.')
+    r.tab('Test scenarios', 'tests', ['ID', 'Test', 'Models', 'Runs'], [
+        ['T1', 'Scenario suite: nominal day; lunch eaten but not announced; all meals announced 30 % high; all meals announced 30 % low; CGM reads 380 mg/dL for three samples from t = 180 min. Each with PID, PID + Supervisor, Predictive and Predictive + Supervisor', 'Bergman, Hovorka, Hovorka retuned, UVA/Padova adult#003', '80'],
+        ['T2', 'Insulin sensitivity × 0.7 and × 1.3 in the plant, controller unchanged', 'Bergman, Hovorka', '16'],
+        ['T3', 'Sensor-noise Monte Carlo, supervised controllers', '20 seeds Bergman and both Hovorka variants, 10 Dexcom seeds UVA/Padova', '140'],
+        ['T4', 'Population: every simglucose virtual patient', '10 adolescents, 10 adults, 10 children', '120'],
+    ], [.4, 3.6, 1.8, .6])
+    r.P('Each run is judged against the consensus targets for CGM data [6]: time in range above 70 %, time below 70 mg/dL under 4 % and below 54 mg/dL under 1 %. These targets were written for real patients over 14 days, so here they serve only as a common yardstick. "Retuned" uses two common clinical rules of thumb (CR = 500/TDD, CF = 1800/TDD, with total daily dose taken as twice the daily basal). This tests whether a poor result comes from the algorithm or from its constants; it is not a validated tuning method.')
+    r.SS('Why the controllers ran as a Python port')
+    r.P('Windows Application Control on the test machine blocked every newly built executable, including a fresh copy of `hybrid_sim.exe`. I did not try to bypass that. `Controllers.h` was instead ported line for line to Python (`tests/hps_controllers.py`), keeping the C++ order of operations, and the port had to pass an equivalence check before any test counted. The check replays the CGM column of each saved C++ output file through the port and compares glucose, basal, bolus and alarm count. It then reproduces the Python study\'s saved simglucose runs. A stdin/stdout wrapper around the unchanged header (`tests/ctrl_server.cpp`) is kept, so the tests can drive the C++ code directly on a machine that allows it.')
     r.S('Hardware Architecture')
     r.P('The Rev B architecture is shown in {fig:revb}. One Li-ion cell feeds a 3.3 V buck for logic and a flyback for the 48 V motor rail. The motor rail runs only during a dose. The main MCU closes the position loop on the motor\'s encoder and commands a step rate over SPI, while the supervisor owns the veto and the park line.')
     r.fig(f('revb_block'), 'Rev B system block diagram. The red dashed line is the enable path of the 48 V stage.', 'revb')
@@ -253,7 +278,7 @@ def ch3(r):
     r.eq('V~out~ = 1 V × (1 + 470 kΩ/10 kΩ) = 48.0 V', 'vout')
     r.eq('ΔV = I~out~D/(f~sw~C)  ⇒  C ≥ 1.1 µF effective for 0.24 V ripple', 'ripple')
     r.eq('t~dis~ = R C ln(V~0~/5 V) = 10 kΩ × 182 µF × ln(50.4/5) = 4.21 s', 'dis')
-    r.P('The primary average current at 3.0 V, 4.8 W output and an assumed 80 % efficiency is 2.61 A, with ΔI at 40 % of that. The soft-start value was first 47 nF (4.7 ms) and was raised after simulation showed repeated hiccup (Section 5.7). The bleeder result satisfies the proposed E-11 limit of 5 V within 5 s. With 0.1 % divider resistors, the setpoint is 47.43 to 48.58 V.')
+    r.P('The primary average current at 3.0 V, 4.8 W output and an assumed 80 % efficiency is 2.61 A, with ΔI at 40 % of that. The soft-start value was first 47 nF (4.7 ms) and was raised after simulation showed repeated hiccup (Section 5.8). The bleeder result satisfies the proposed E-11 limit of 5 V within 5 s. With 0.1 % divider resistors, the setpoint is 47.43 to 48.58 V.')
     r.S('Fail-Safe Kill Path')
     r.P('{fig:kill} shows the kill path. FLY_EN is the LM51551 UVLO/EN pin. R401 pulls it low by default, and the MCU can raise it only through 1 kΩ, giving 3.3 × 4.7/5.7 = 2.72 V, above the 1.5 V UVLO threshold. Q401 can short the node regardless of the MCU, and its gate pull-up holds the veto on until the supervisor actively drives it low. An independent zener trip (D303, Q304) also pulls FLY_EN low at a calculated 50.5 to 53.9 V. The PMD401 AEN input uses the same logic through open-drain Q402, parked by default.')
     r.fig(f('kill_path'), 'Kill path around FLY_EN.', 'kill')
@@ -278,6 +303,18 @@ def ch4(r):
     r.P('Build and run, using MinGW g++ 6.3.0 on this machine:')
     r.code('g++ -O2 -std=c++17 -o hybrid_sim main.cpp\n./hybrid_sim')
     r.d.add_paragraph()
+    r.SS('Multi-model test harness')
+    r.P('The `tests/` folder, added on 20 November 2026, runs the method of Section 3.8. It leaves `desktop/` and `esp32/` unchanged. Its files are listed in {tab:testsrc} and reproduced in Appendix A.8.')
+    r.tab('Test harness files (tests/)', 'testsrc', ['File', 'Role'], [
+        ['`hps_controllers.py`', 'Line-for-line port of `Controllers.h`'],
+        ['`plants.py`', 'Bergman and Hovorka models; loader for the installed simglucose package'],
+        ['`harness.py`', 'Closed loops for each model, scenario definitions and metrics'],
+        ['`equivalence_check.py`', 'Port against saved C++ and Python-study outputs; must pass first'],
+        ['`model_tests.py`', 'Tests T1 to T4, run in parallel, writing `results/all_runs.csv`'],
+        ['`summarize.py`', 'Tables in `results/summary.txt`'],
+        ['`ctrl_server.cpp`', 'Wrapper of the unchanged `Controllers.h` for direct C++ testing (built, not run: blocked)'],
+    ], [2, 4.5])
+    r.P('simglucose\'s package start-up imports `gym` and `distutils`, which Python 3.12 lacks, so the loader imports its patient, sensor, pump and environment modules directly and supplies a two-line stand-in for `pkg_resources.resource_filename`. No simglucose code was changed. The 356 runs took 290 s on 15 worker processes.')
     r.S('ESP32 Firmware')
     r.P('The firmware runs Predictive + Supervisor on-device ({fig:esp}). In manual mode a typed glucose value goes through the supervised controller and moves the stepper in proportion, at 256 steps per unit. In auto mode the on-board Bergman patient runs a closed loop, one 5 min step every 250 ms. A red LED lights when the supervisor logs a new alarm. Typing `120` twice and then `380` demonstrates a rejection, which shows `SUSPEND` on the OLED.')
     r.fig(f('esp32_wiring'), 'ESP32 demonstration wiring from diagram.json.', 'esp', 5.6)
@@ -349,6 +386,90 @@ def sch_pages(r):
     sec2.page_width, sec2.page_height = Inches(8.27), Inches(11.69)
 
 
+def mm_rows():
+    return list(csv.DictReader(open(os.path.join(TESTS, 'results', 'all_runs.csv'))))
+
+
+def multi_model(r):
+    R = mm_rows()
+    F = lambda x, k: float(x[k])
+    pick = lambda **kw: [x for x in R if all(x[k] == v for k, v in kw.items())]
+    one = lambda **kw: pick(**kw)[0]
+    CF = ['PID', 'PID + Sup.', 'Predictive', 'Pred. + Sup.']
+    r.S('Multi-Model Tests')
+    r.P('This section reports tests T1 to T4 of Section 3.8: 356 runs, all completed on 20 November 2026. Full tables are in Appendix B.14; the CSV of every run is `tests/results/all_runs.csv`.')
+    r.SS('Equivalence of the port')
+    r.tab('Equivalence check (tests/results/equivalence.txt)', 'equiv', ['Reference', 'Runs', 'Largest difference', 'Result'], [
+        ['C++ `desktop/results/*.csv`, Bergman, CGM replayed', '6', 'Glucose 0.0007 mg/dL, basal 0.00002 U/h, bolus 0.00002 U; alarm counts 23, 0, 6 equal', 'Pass'],
+        ['Python study, simglucose adult#003: PID, Predictive, Pred. + Sup.', '3', 'Below 10^−6^ in glucose, basal and bolus', 'Pass'],
+        ['Python study, PID + Supervisor', '1', 'Identical to step 263; differs from the port\'s first alarm at t = 792 min. Reference file predates the supervisor edit', 'Explained'],
+    ], [2.4, .5, 2.7, .8])
+    r.P('The remaining glucose difference on Bergman comes from the six significant digits of the stored CGM column. **The port therefore reproduces the C++ program to rounding.** The Bergman runs in T1 use a new random generator (NumPy, seed 42), so they differ slightly from Section 5.3. For example, Predictive + Supervisor has a minimum of 73.6 mg/dL in T1 against 71.5 mg/dL in Section 5.3, with the same 93.33 % TIR.')
+    r.SS('T1: scenario suite')
+    rows = []
+    for pl in ('Bergman', 'Hovorka', 'Hovorka (retuned)', 'UVA/Padova'):
+        for i, sc in enumerate(['Nominal', 'Missed lunch bolus', 'Carbs over-counted +30 %', 'Carbs under-counted -30 %', 'CGM fault 380 mg/dL x3']):
+            cells = []
+            for c in CF:
+                x = one(test='T1', plant=pl, scenario=sc, config=c)
+                cells.append(f"{F(x, 'TIR'):.1f} / {F(x, 'lt54'):.1f} / {F(x, 'min'):.0f}")
+            nm = {'Carbs over-counted +30 %': 'Carbs +30 %', 'Carbs under-counted -30 %': 'Carbs −30 %', 'CGM fault 380 mg/dL x3': 'CGM fault', 'Missed lunch bolus': 'Missed bolus'}.get(sc, sc)
+            rows.append([(pl if pl != 'UVA/Padova' else 'UVA/Padova adult#003') if i == 0 else '', nm] + cells)
+    r.tab('T1 results: TIR % / time below 54 mg/dL % / minimum glucose mg/dL', 't1', ['Model', 'Scenario'] + CF, rows, [1.1, 1, 1.1, 1.1, 1.1, 1.1])
+    r.fig(f('mm_nominal'), 'Nominal day on each model. Supervised traces coincide with their unsupervised ones except where alarms act.', 'mmnom', 6.2)
+    r.B('**Predictive beats PID on the nominal day on every model**: by 4.4 TIR points on Bergman, 25.2 on retuned Hovorka and 20.8 on UVA/Padova adult#003. It also wins every meal scenario except over-counted carbohydrates on Bergman (85.2 % against 88.96 %).',
+        '**The supervisor stops the false-reading hypoglycaemia on every model** ({fig:mmfault}). Unsupervised, the 380 mg/dL reading produced minimum glucose of 51.4 (Bergman), 5.5 (retuned Hovorka) and 47.0 mg/dL (UVA/Padova); supervised, the minima were 73.8, 75.2 and 100.0 mg/dL with no time below 54 mg/dL.',
+        '**main.cpp\'s constants do not transfer.** The nominal Hovorka subject needs only 0.377 U/h basal, a quarter of adult#003. With CR 14 and CF 50 it is overdosed: 22.1 % (PID) and 19.0 % (Predictive) of the day below 54 mg/dL, with minima of 15.9 and 35.4 mg/dL. Retuning only the constants removes all time below 54 mg/dL on the nominal day, and Predictive + Supervisor reaches 85.0 % TIR. The algorithms work; the constants are patient-specific.',
+        '**Meal errors.** Announcing 30 % too many carbohydrates gives the most time low of the meal errors. On Bergman, Predictive spends 10.0 % of the day below 70 mg/dL (minimum 61.6), and on retuned Hovorka 20.0 %. On UVA/Padova adult#003 it stays at 100 % TIR. A missed lunch bolus costs 1.3 TIR points on Bergman, 6.3 on UVA/Padova and 15.4 on retuned Hovorka. On Hovorka the missed bolus was also followed by 6.0 % of the day below 54 mg/dL. The supervisor does not help with meal errors; it cannot know the carbohydrate count.',
+        '**PID is unaffected by meal announcements by design**, so its rows repeat across the meal scenarios.')
+    r.fig(f('mm_fault'), 'False 380 mg/dL reading at t = 180 to 186 min (grey) with the predictive controller, on three models.', 'mmfault', 6.2)
+    r.SS('T2: insulin sensitivity')
+    rows = []
+    for pl in ('Bergman', 'Hovorka'):
+        for si in ('0.7', '1.3'):
+            cells = []
+            for c in CF:
+                x = [y for y in pick(test='T2', plant=pl, config=c) if abs(float(y['si']) - float(si)) < 1e-9][0]
+                cells.append(f"{F(x, 'TIR'):.1f} / {F(x, 'lt70'):.1f} / {F(x, 'min'):.0f}")
+            rows.append([pl, '× ' + si] + cells)
+    r.tab('T2 results: TIR % / time below 70 mg/dL % / minimum glucose mg/dL', 't2', ['Model', 'Sensitivity'] + CF, rows, [1, .9, 1.1, 1.1, 1.1, 1.1])
+    r.P('A 30 % more insulin-sensitive Bergman patient makes the predictive controller hypoglycaemic (15.4 % below 70 mg/dL, minimum 56.3) while PID stays almost clear. This is the low-side risk noted in Section 5.3, and an announced bolus sized for the nominal patient is its cause. A less sensitive patient costs both controllers only a few TIR points. Hovorka was run with the untuned constants and shows the same pattern from a worse starting point.')
+    r.SS('T3: sensor-noise Monte Carlo')
+    rows = []
+    for pl in ('Bergman', 'Hovorka', 'Hovorka (retuned)', 'UVA/Padova'):
+        for c in ('PID + Sup.', 'Pred. + Sup.'):
+            xs = pick(test='T3', plant=pl, config=c)
+            t = [F(x, 'TIR') for x in xs]
+            mean = sum(t) / len(t)
+            sd = (sum((v - mean) ** 2 for v in t) / len(t)) ** .5
+            rows.append([pl, c, str(len(xs)), f'{mean:.2f} ± {sd:.2f}', f'{min(t):.2f}', f"{max(F(x, 'lt70') for x in xs):.2f}",
+                         f"{min(F(x, 'min') for x in xs):.1f}", f"{max(int(F(x, 'alarms')) for x in xs)}"])
+    r.tab('T3 results over noise seeds', 't3', ['Model', 'Config.', 'n', 'TIR mean ± SD', 'Worst TIR', 'Worst <70 %', 'Lowest BG', 'Most alarms'], rows, [1.2, 1, .35, 1.1, .7, .7, .7, .7])
+    r.P('On Bergman the result hardly depends on the noise seed: TIR spread is about 0.1 point, and the lowest glucose in 20 seeds is 70.4 mg/dL. On retuned Hovorka, Predictive + Supervisor is more seed-sensitive: its worst seed gave 76.5 % TIR, and its worst time below 70 mg/dL was 15.2 %. On UVA/Padova, PID + Supervisor varies by ±5.2 points with the Dexcom noise realisation, while Predictive + Supervisor stayed at 100 % in all 10.')
+    r.SS('T4: UVA/Padova population')
+    rows = []
+    for c in CF:
+        for g in ('adolescent', 'adult', 'child', 'all'):
+            xs = [x for x in pick(test='T4', config=c) if g == 'all' or x['patient'].startswith(g)]
+            t = sorted(F(x, 'TIR') for x in xs)
+            med = (t[len(t) // 2 - 1] + t[len(t) // 2]) / 2
+            meet = sum(1 for x in xs if F(x, 'TIR') > 70 and F(x, 'lt70') < 4 and F(x, 'lt54') < 1)
+            rows.append([c if g == 'adolescent' else '', {'child': 'Children', 'all': '**All 30**'}.get(g, g.capitalize() + 's'),
+                         f'{med:.1f} [{t[0]:.1f}–{t[-1]:.1f}]', f"{sum(1 for x in xs if F(x, 'lt54') > 0)}",
+                         f"{min(F(x, 'min') for x in xs):.1f}", f'{meet}/{len(xs)}', str(sum(1 for x in xs if x['completed'] != 'True'))])
+    r.tab('T4 results, each patient with own basal and Quest.csv CR and CF', 't4', ['Config.', 'Group', 'TIR median [range] %', 'Patients with any <54', 'Lowest BG', 'Meet all 3 targets', 'Runs stopped'], rows, [1, .9, 1.6, .9, .7, .8, .7])
+    r.fig(f('mm_population'), 'Time in range and time below 70 mg/dL for each of the 30 simglucose patients. Runs that simglucose stopped (child PID runs, glucose below 10 mg/dL) are plotted over the part that ran.', 'mmpop', 6.2)
+    r.B('**Predictive is much better than PID across the cohort**: median TIR 92.6 % against 65.1 %, and 15 of 30 patients meet all three targets against 7.',
+        '**Children fail.** With Quest.csv settings, 7 of 10 children on the predictive controller spend time below 54 mg/dL (lowest 16.6 mg/dL), and only 2 meet the targets. With PID, simglucose stopped 6 child runs because glucose fell below its 10 mg/dL limit. This suggests that the Quest.csv settings, and PID gains chosen for an adult, are too aggressive for these children. Per-patient tuning was not tried.',
+        '**Adults do well**: 9 of 10 meet all targets with Predictive + Supervisor, and none goes below 54 mg/dL.')
+    r.SS('Supervisor findings')
+    r.P('The tests exposed three behaviours of the supervisor that the single-plant study could not show:')
+    r.N('**False stuck-sensor alarms.** A smooth CGM signal can change by less than 0.05 mg/dL between two samples at a turning point. This happened on UVA/Padova adult#003 at t = 792 min (PID + Supervisor) and at the dinner peak with 30 % under-counted carbohydrates. There, readings of 171.969, 171.976 and 171.969 mg/dL suspended delivery for eight samples from 1215 to 1236 min (TIR 100 → 98.5 %). It also happened at t = 90 min on Bergman and Hovorka at steady state.',
+        '**A bolus withheld at the sensor floor is lost.** simglucose clamps CGM at 39 mg/dL. In real lows, child#001, #003, #004 and #008 produced a constant 39 reading that the supervisor classed as stuck, so it suspended all delivery. In child#001 and child#003 this happened at dinner. The unsupervised controller bolused 2.4 U and 2.7 U into a CGM of 39 mg/dL, itself a flaw of the meal-bolus rule. The supervisor withheld that bolus, which was right, but nothing delivered it once glucose recovered. The controller had already counted it as insulin on board (the phantom IOB of Section 5.4). For child#001 its IOB estimate stood at 9.4 U, above the 8 U limit, so it gave no correction for over 4 h while CGM rose to 387 mg/dL. Four children did worse with the supervisor than without it: TIR 66.3 → 51.7 % (child#001), 83.3 → 66.9 % (child#003), 69.4 → 53.5 % (child#004) and 46.5 → 40.8 % (child#008); time above 250 mg/dL for child#003 rose from 0 to 15.2 %.',
+        '**The supervisor checks plausibility, not glycaemic risk.** It has no rule against bolusing at low glucose, so its only protection there came from the stuck classification, and that by chance.')
+    r.P('The design changes that follow are: treat a reading at the sensor limit as "low" rather than "stuck"; block meal and correction boluses below a glucose threshold, and defer them rather than discard them; require a longer flat run before calling a sensor stuck; and report delivered insulin back to the controller. They are listed in Section 6.3. They were not implemented, because the task was to test the existing code.')
+
+
 def ch5(r):
     r.chapter('Results and Discussion', 5)
     r.P('All results in this chapter are simulations or software checks. No value is a measurement.')
@@ -358,6 +479,7 @@ def ch5(r):
         ['Predictive', '99.6', '0.0', '0.0', '0.4', '0.0', '0.03', '1.47', '55.8'], ['Predictive + Supervisor', '99.6', '0.0', '0.0', '0.4', '0.0', '0.03', '1.47', '55.8'],
     ], [2.2, .7, .7, .7, .7, .7, .6, .6, .8])
     r.P('The predictive controller added 22.1 points of TIR for only 1.2 U more insulin. The supervisor changed nothing on the clean day. {fig:pycomp} is the original plot. In its 6 h fault test (no meals), the supervisor zeroed delivery on two of three faulted samples; the second sample passed at 1.85 U/h, as the README states. Boluses in the CSV total 1.263 U in both runs and are 0 U in the window, so the README\'s statement that the fault triggers a correction bolus is not borne out by these files.')
+    r.P('**Two corrections found by the 20 November tests (Section 5.5).** First, `evaluate.py` computes every metric from the CGM column and not from true glucose. On true glucose the same runs give 79.2 % (PID) and 100.0 % (Predictive). Second, the saved `pid_supervised.csv` (06:07, 13 July) is older than the last edit of `safety_supervisor.py` (06:12). With the current supervisor, PID + Supervisor raises a false stuck-sensor alarm at t = 792 min and suspends delivery for one step. The table above is kept as the original record.')
     r.fig(os.path.join(PY, 'results', 'comparison.png'), 'Original Python comparison plot from results/comparison.png. CGM traces, supervised and unsupervised traces overlap.', 'pycomp', 5.6)
     r.S('First C++ Simulator')
     r.P('{fig:psim} shows the 1 min PID run from its saved CSV. Starting at 160 mg/dL, glucose peaked at 194.3 mg/dL at the 750 min sample after the 4 mg/dL/min lunch disturbance. Its minimum, 78.4 mg/dL, came at the start of lunch. TIR was 96.6 % over 1,441 samples, and the run ended at 87.9 mg/dL. I re-derived these from the file. Meals here are not comparable with later stages, since D was chosen directly and not derived from carbohydrate grams.')
@@ -394,8 +516,9 @@ def ch5(r):
         '**Alarm times lag by one step.** Logged times are 183, 189 and 192 min, for samples at t = 180, 186 and 189 min, because the supervisor advances its clock before checking.',
         '**The primary keeps phantom insulin on board.** The supervisor zeroes the bolus, but the wrapped controller has already added 8 U to its own IOB. It therefore allows less correction later: bolus for the day falls from 14.25 to 12.50 U, and the breakfast peak rises from 183.7 to 191.5 mg/dL. A supervisor needs a way to tell the controller what was really delivered; this is a specific improvement.')
     r.P('**Correction to a project record.** `README.md` says unsupervised glucose falls "toward ~75 mg/dL" and lists PID + Supervisor at 89.0 %. The data give 51.1 mg/dL and 88.54 %. The generated `report.html` already shows 88.5 %. This report uses the data. The README statement of about 230 mU/min is correct.')
+    multi_model(r)
     r.S('Control Limitations')
-    r.P('These results describe one virtual patient on one day with one noise seed, ideal meal announcement and a simplified model. Constants were calibrated on the same scenario on which they were tested, so the numbers show relative behaviour and are not an estimate of performance. The 93.3 % and the Python 99.6 % should not be compared, as the plants differ. No sensitivity sweep or population run was done.')
+    r.P('Sections 5.3 and 5.4 describe one virtual patient on one day with one noise seed, ideal meal announcement and a simplified model, with constants calibrated on the same scenario. Section 5.5 widens this to three models, four meal and sensitivity disturbances, noise seeds and 30 UVA/Padova patients. It is still simulation: every run is a single day with the same three meals, there is no exercise, no meal-size or timing variation and no CGM dropout, and the cohort is simglucose\'s 2008-version parameter set. The 93.3 % on Bergman and the 100 % on UVA/Padova adult#003 should not be compared, as the plants and constants differ. No result in this chapter is evidence of clinical safety.')
     r.S('Efficiency')
     r.P('"Efficiency" has two separate meanings in this project, summarised with their evidence level in {tab:eff}.')
     r.tab('Efficiency summary', 'eff', ['Quantity', 'Result', 'Level'], [
@@ -445,6 +568,7 @@ def ch5(r):
         ['ESP32 firmware', 'n/a', 'No log on file', 'n/a', 'No log on file'],
         ['Flyback power stage', 'Yes', 'Open loop only', 'ERC, DRC', 'No'], ['Flyback control loop', 'Preliminary', 'No', 'n/a', 'No'],
         ['Kill path', 'Levels only', 'No', 'Connectivity only', 'No'], ['RF', 'Solver estimate', 'No field simulation', 'DRC', 'No'],
+        ['Control algorithms, multi-model', 'n/a', 'Yes: 3 models, 30-patient cohort, 356 runs (Python port, equivalence-checked)', 'n/a', 'No'],
         ['Pump firmware', 'n/a', 'Reference code on simulated plant, code not in this repository', 'n/a', 'No'],
         ['Occlusion detection', 'n/a', 'Assumed plant, simulated', 'n/a', 'No'], ['Dose accuracy', 'Arithmetic', 'Simulated plant only', 'n/a', 'No'],
         ['Integrated system', 'n/a', 'No', 'n/a', '**No**'],
@@ -481,6 +605,10 @@ def ch5(r):
         ['U501 pin 28 had no escape', 'D7 scratch variants A to D, including DRC failure', 'Deferred; resolved in P2 after ST data'],
         ['st.com unreachable; no ST documents', 'Downloads failed', 'WBA55 wiring held as visible ERC errors until ECO1'],
         ['ERC errors not hidden', 'Six then five errors kept open', 'Closed only after evidence'],
+        ['New executables blocked (20 Nov)', 'Windows Application Control refused `ctrl_server.exe` and a copy of `hybrid_sim.exe`', 'Python port with equivalence check; C++ wrapper kept'],
+        ['Python study metrics on CGM', 'Equivalence check and `evaluate.py` review', 'Documented in Section 5.1'],
+        ['main.cpp constants overdose Hovorka subject', 'T1, 22 % of day below 54 mg/dL with PID', 'Retuned variant added to separate tuning from algorithm'],
+        ['Supervisor drops bolus at sensor floor', 'T4 children worse with supervisor; dose and IOB traces', 'Reported; fix proposed, not implemented'],
     ], [2.6, 2.4, 2.2])
 
 
@@ -488,25 +616,27 @@ def ch6(r):
     r.chapter('Conclusion and Future Scope', 6)
     r.S('Conclusion')
     r.P('The project carried one engineering idea from simulation to board layout. In simulation, a linear-forecast controller with meal boluses outperformed PID on time in range (93.3 % against 89.0 %) and peak glucose, at the cost of more insulin and a lower minimum. An independent supervisor turned a false sensor reading from a 114 min low reaching 51.1 mg/dL into no low at all, and stayed silent on the predictive clean day. The same analysis found its weaknesses: one faulted sample passes, one false alarm occurs with PID, and suppressed boluses remain in the controller\'s IOB.')
+    r.P('Tests on the Hovorka model and the 30-patient UVA/Padova cohort confirmed the two main results beyond the plant they were tuned on. The predictive controller beat PID on the nominal day on every model, and the supervisor removed the false-reading hypoglycaemia on all three. The tests also bounded the claims. The controller constants are patient-specific: main.cpp\'s values overdose the nominal Hovorka subject, and the Quest.csv settings leave most children hypoglycaemic. Predictive + Supervisor met all three consensus targets in only 15 of 30 virtual patients. The supervisor\'s stuck-sensor test fires on genuine flat readings, and at the sensor floor it discards a meal bolus that the controller still counts, which made four children worse.')
     r.P('On the hardware side, the architecture is recorded with reasons and alternatives, and the Rev B board is complete in KiCad with 0 ERC and DRC violations, 0 unconnected pads and 0 parity differences. Engineering analysis also changed the design materially, including the soft start, rectifier, transformer, switching FET, OVP and RF widths.')
     r.tab('Objectives against achievement', 'obj', ['Objective', 'Outcome'], [
-        ['Compare controllers', 'Done in Python and C++'], ['Show supervisor value', 'Done, with limits identified'], ['Same code on desktop and embedded', 'Headers byte-identical; firmware results not on file'],
+        ['Compare controllers', 'Done in Python and C++; extended to three models and 30 patients'], ['Show supervisor value', 'Done on three models, with limits identified'], ['Same code on desktop and embedded', 'Headers byte-identical; firmware results not on file'],
         ['Select architecture', 'Done, partly unsigned proposals remain'], ['Complete routed board', 'Done, software checks clean'],
         ['Analyse power stage', 'Partly: open-loop only, Q301 margin open'], ['Validation plan and handover', 'Written; plan not run'],
     ], [3, 3.5])
     r.S('Limitations')
     r.B('Nothing in v2 has been built or measured. Module-level simulation and software checks are done; hardware testing and integrated system testing are not.',
-        'Control results rest on one patient, day and seed.',
+        'Control results are simulation on three models, one meal pattern and a single day per run; the multi-model tests ran a verified Python port, not the C++ binary.',
         'The board is **not fabrication-ready** and has no Gerbers. Footprints for BQ25188 and some connectors are unverified, and no fab house or stack-up was chosen.',
         'The LM51551 loop has no model, and no thermal or signal-integrity analysis was done on the final copper.',
         'Pump and supervisor firmware for this board was not written; the rate limit outside the main MCU (S-06) does not exist yet.',
         'The syringe mount and plunger coupling were not designed, and the PMD401 absolute maximum voltage is unknown.')
     r.S('Future Scope')
     r.tab('Specific improvements', 'future', ['Area', 'Improvement', 'Closes'], [
-        ['Control', 'Sweep all 30 simglucose virtual patients, then seeds, meal errors and missed announcements', 'Overfitting to adult#003'],
-        ['Control', 'Replace linear forecast with MPC; bi-exponential IOB', 'MPC stub; IOB approximation'],
-        ['Supervisor', 'Report actual delivery back to the controller', 'Phantom IOB'],
-        ['Supervisor', 'Detect a repeated value on its first repeat when jump occurred; widen stuck logic against noise', 'Passed sample, false alarm'],
+        ['Control', 'Per-patient tuning (basal, CR, CF, PID gains), checked on the cohort, children first; multi-day runs with meal-size and timing variation', 'T4 child failures; constants not portable'],
+        ['Control', 'Do not give a meal bolus when CGM or forecast is low; replace linear forecast with MPC; bi-exponential IOB', 'Bolus at 39 mg/dL; MPC stub; IOB approximation'],
+        ['Supervisor', 'Report actual delivery back to the controller; defer a withheld meal bolus instead of discarding it', 'Phantom IOB; lost bolus'],
+        ['Supervisor', 'Treat a reading at the sensor limit as low, not stuck; need a longer flat run before declaring stuck; detect a repeated value on its first repeat after a jump', 'False stuck alarms, floor behaviour, passed sample'],
+        ['Tests', 'Re-run the multi-model tests through `ctrl_server.cpp` on a machine that allows the C++ build; confirm Hovorka k~a2~, V~I~, F~01~ against [20]', 'Port used instead of binary; unverified parameters'],
         ['Power', 'Measure T301 leakage with secondaries shorted; pass ≤ 2 %, re-select above 4 %', 'Q301 margin'],
         ['Power', 'Consider SMAJ13A and 24 mΩ option; fit R316, R317 and C314 on bench', 'Q301 margin'],
         ['Power', 'Use TI model or bench Bode for loop; do load step', 'E-03, compensation'],
@@ -540,6 +670,8 @@ def refs(r):
         'ISO 14971:2019, Medical devices: application of risk management to medical devices.',
         'IEC 62304:2006+A1:2015, Medical device software: software life cycle processes.',
         'IPC-2221C (2023), Generic standard on printed board design; IPC-2152, Standard for determining current-carrying capacity in printed board design.',
+        'R. Hovorka et al., "Nonlinear model predictive control of glucose concentration in subjects with type 1 diabetes," Physiol. Meas., vol. 25, no. 4, pp. 905-920, 2004.',
+        'Naik, Manzoni, Escorihuela-Altaba, and Garcia-Tirado, "Advanced hybrid automated insulin delivery system based on successive linearization model predictive control: the UniBE system," arXiv:2512.05827, Dec. 2025.',
     ]
     for i, t in enumerate(items, 1):
         p = r.d.add_paragraph(style='Refs')
@@ -573,8 +705,13 @@ def appendices(r):
         sub(r, t)
         r.code(rd(SIM, *p.split('/')))
     sub(r, 'A.7 Project README')
-    r.P('Reproduced as written. Two statements are corrected by the data; see Section 5.4.')
+    r.P('Reproduced as written, including the note on the multi-model tests added on 20 November 2026. Two statements in its results section are corrected by the data; see Section 5.4.')
     r.md(os.path.join(SIM, 'README.md'))
+    sub(r, 'A.8 Multi-model test harness (tests/)')
+    r.P('Complete source of the harness described in Sections 3.8 and 4.3.1.')
+    for t in ('README.md', 'hps_controllers.py', 'plants.py', 'harness.py', 'equivalence_check.py', 'model_tests.py', 'summarize.py', 'ctrl_server.cpp'):
+        r.rec_h('tests/' + t, 2)
+        r.code(rd(TESTS, t))
 
     app_section(r, 'B', 'Earlier Code and Run Reports')
     sub(r, 'B.1 PancreasSim, first C++ simulator')
@@ -609,10 +746,15 @@ def appendices(r):
     sub(r, 'B.10 Open-loop flyback LTspice log')
     r.code(rd(REPO, 'validation', 'sim', 'flyback_openloop.log'))
     sub(r, 'B.11 HPH6 leakage sweep LTspice log')
-    r.P('Efficiency lines in this log are not meaningful for the reason given in Section 5.6.')
+    r.P('Efficiency lines in this log are not meaningful for the reason given in Section 5.7.')
     r.code(rd(REPO, 'validation', 'sim', 'hph6_leakage.log'))
     sub(r, 'B.12 Q301 simulation results')
     r.md(os.path.join(REPO, 'validation', 'sim', 'q301', 'RESULTS.md'))
+    sub(r, 'B.13 Multi-model tests: equivalence check output')
+    r.code(rd(TESTS, 'results', 'equivalence.txt'))
+    sub(r, 'B.14 Multi-model tests: full results')
+    r.P('Output of `tests/summarize.py` from `tests/results/all_runs.csv` (356 runs, 20 November 2026).')
+    r.code(rd(TESTS, 'results', 'summary.txt'))
 
     records = [
         ('C', 'Requirements and Constraints', [('Design requirements', 'requirements/DESIGN_REQUIREMENTS.md'), ('Hardware constraints', 'requirements/HARDWARE_CONSTRAINTS.md'), ('Project overview (10 October handoff)', 'PROJECT_OVERVIEW.md')]),
@@ -671,5 +813,5 @@ if __name__ == '__main__':
     b = build(a.new)
     cp = b.d.core_properties
     cp.title, cp.author = 'Closed-Loop Insulin Delivery: Project Report', 'B Charan'
-    b.d.save(os.path.join(HERE, 'Project_Report.docx'))
+    b.d.save(os.environ.get('REPORT_OUT') or os.path.join(HERE, 'Project_Report.docx'))
     print('saved', len(b.new), 'labels')

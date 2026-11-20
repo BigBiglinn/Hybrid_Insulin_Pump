@@ -143,3 +143,12 @@ The handoff files carry the requirements, part numbers, decisions and checks. Th
 - [ ] "Piezo-LEGS Insulin Pump v2 — Master Engineering Specification (Lab Prototype)" and the 154-slide deck.
 - [ ] "Piezo Insulin Pump — Electronics Development Plan".
 - [ ] v1 simulator code, `report.html`, the 33-slide deck, `hopefully_Final.zip`, `rack_pinion_drive_verified.zip`, `VERIFICATION_REPORT.md`, `BOM_and_assembly.md`, OpenSCAD parts.
+
+## Added 20 Nov 2026: sources for the multi-model controller tests
+
+| Source | Where | Status |
+| --- | --- | --- |
+| R. Hovorka et al., "Nonlinear model predictive control of glucose concentration in subjects with type 1 diabetes," Physiol. Meas. 25(4):905-920, 2004 | Not held. Cited for the Hovorka model and its population parameters | Paper not read in this session; ka2, VI and F01 need checking against it |
+| Naik et al., UniBE system, arXiv:2512.05827 (2025), parameter table | https://arxiv.org/abs/2512.05827, read through a text extraction | Used to cross-check most Hovorka values |
+| simglucose package (installed in Python 3.12 site-packages): `vpatient_params.csv`, `Quest.csv`, `sensor_params.csv`, `pump_params.csv` | Local install | Used unmodified for the UVA/Padova tests |
+| Python study `insulin_pump_sim` | Now at `C:\Users\cherr\Documents\Desktop\Intern\insulin_pump_sim` (moved from `C:\Users\cherr\Desktop\Intern`) | Reference outputs for the equivalence check |
